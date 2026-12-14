@@ -1,9 +1,12 @@
 
+
 Flask
 Flask-SQLAlchemy
-SQLAlchemy
+Flask-Login
 Werkzeug
 requests
 beautifulsoup4
-gunicorn
+SQLAlchemy
 psycopg2-binary
+gunicorn
+
