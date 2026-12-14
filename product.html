@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | PriceWise{% endblock %}
+{% block content %}
+<section class="section">
+    <p><a href="{{ url_for('products_page') }}">Products</a> / {{ product.name }}</p>
+
+    <div class="detail-layout">
+        <div>
+            <img class="detail-image"
+                 src="{{ product.image_url or 'https://placehold.co/500x400?text=PriceWise' }}"
+                 alt="{{ product.name }}">
+        </div>
+
+        <div>
+            <p class="eyebrow">{{ product.category }}</p>
+            <h1>{{ product.name }}</h1>
+            <p>{{ product.description }}</p>
+
+            <h2>Best listed price</h2>
+            {% if product.lowest_price is not none %}
+                <p class="price large-price">
+                    {% if product.currency == 'USD' %}${% else %}₹{% endif %}
+                    {{ "%.2f"|format(product.lowest_price) }}
+                </p>
+            {% else %}
+                <p>Price not available.</p>
+            {% endif %}
+
+            {% if session.get('user_id') %}
+                <a class="primary-button"
+                   href="{{ url_for('wishlist_add', product_id=product.id) }}">
+                    Add to Wishlist
+                </a>
+            {% else %}
+                <a class="primary-button" href="{{ url_for('login') }}">
+                    Login to save
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h2>Compare Listed Prices</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Store / Source</th><th>Price</th><th>Link</th></tr>
+            </thead>
+            <tbody>
+                {% for offer in prices %}
+                <tr>
+                    <td>{{ offer.store_name }}</td>
+                    <td>
+                        {% if offer.currency == 'USD' %}${% else %}₹{% endif %}
+                        {{ "%.2f"|format(offer.price) }}
+                    </td>
+                    <td>
+                        {% if offer.product_url and offer.product_url != '#' %}
+                            <a href="{{ offer.product_url }}" target="_blank" rel="noopener">
+                                Visit store
+                            </a>
+                        {% else %}
+                            Catalogue data
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">No price entries available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <section class="alert-panel">
+        <h2>Create a Price Alert</h2>
+        {% if session.get('user_id') %}
+            <form method="POST"
+                  action="{{ url_for('create_price_alert', product_id=product.id) }}">
+                <label for="target_price">Your target price</label>
+                <input id="target_price" type="number" name="target_price"
+                       min="0.01" step="0.01" required>
+                <button type="submit">Save Alert</button>
+            </form>
+            <p class="muted">This saves your target price. Automatic notifications are not enabled yet.</p>
+        {% else %}
+            <p><a href="{{ url_for('login') }}">Log in</a> to create a price alert.</p>
+        {% endif %}
+    </section>
+
+    <h2>Price History</h2>
+    {% if history %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Price</th></tr></thead>
+                <tbody>
+                    {% for entry in history %}
+                    <tr>
+                        <td>{{ entry.recorded_at.strftime('%d %b %Y') if entry.recorded_at else 'N/A' }}</td>
+                        <td>
+                            {% if product.currency == 'USD' %}${% else %}₹{% endif %}
+                            {{ "%.2f"|format(entry.price) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No price history recorded yet.</p>
+    {% endif %}
+
+    <p class="muted">Prices shown are stored catalogue data and may not represent current retailer prices.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block title %}Register | PriceWise{% endblock %}
+{% block content %}
+<section class="auth-container">
+    <h1>Create Account</h1>
+    <p>Join PriceWise and save products to your wishlist.</p>
+    <form method="POST">
+        <label for="name">Full Name</label>
+        <input id="name" type="text" name="name" required>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" minlength="6" required>
+
+        <button type="submit">Create Account</button>
+    </form>
+    <p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}

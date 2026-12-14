@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contact Us | PriceWise{% endblock %}
+
+{% block content %}
+
+<section class="contact-hero">
+    <p class="eyebrow">WE ARE HERE TO HELP</p>
+    <h1>Contact Us</h1>
+    <p>Have a question or suggestion? We would love to hear from you.</p>
+</section>
+
+<section class="contact-section">
+
+    <div class="contact-info">
+        <h2>Get in Touch</h2>
+        <p>Your feedback helps us improve PriceWise.</p>
+
+        <div class="contact-info-item">
+            <span>✉️</span>
+            <div>
+                <h3>Email Support</h3>
+                <p>Send your queries through our contact form.</p>
+            </div>
+        </div>
+
+        <div class="contact-info-item">
+            <span>💬</span>
+            <div>
+                <h3>Feedback</h3>
+                <p>Share your ideas and suggestions.</p>
+            </div>
+        </div>
+
+        <div class="contact-info-item">
+            <span>🛒</span>
+            <div>
+                <h3>Product Support</h3>
+                <p>Report product or comparison issues.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="contact-form-card">
+        <h2>Send Us a Message</h2>
+        <p>Fill in the details below.</p>
+
+        <form method="POST" action="{{ url_for('contact') }}">
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name"
+                   maxlength="100" placeholder="Your name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   maxlength="120" placeholder="Your email" required>
+
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject"
+                   maxlength="200" placeholder="Message subject" required>
+
+            <label for="message">Your Message</label>
+            <textarea id="message" name="message" rows="6"
+                      placeholder="Write your message..." required></textarea>
+
+            <button type="submit">Send Message →</button>
+
+        </form>
+    </div>
+
+</section>
+
+{% endblock %}

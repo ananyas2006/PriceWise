@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+{% block title %}My Wishlist | PriceWise{% endblock %}
+{% block content %}
+<section class="section">
+    <p class="eyebrow">YOUR SAVED ITEMS</p>
+    <h1>My Wishlist</h1>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <img src="{{ product.image_url or 'https://placehold.co/300x220?text=PriceWise' }}"
+                         alt="{{ product.name }}">
+                    <h3>{{ product.name }}</h3>
+                </a>
+                {% if product.lowest_price is not none %}
+                    <p class="price">
+                        {% if product.currency == 'USD' %}${% else %}₹{% endif %}
+                        {{ "%.2f"|format(product.lowest_price) }}
+                    </p>
+                {% else %}
+                    <p class="muted">Price unavailable</p>
+                {% endif %}
+                <a class="card-link"
+                   href="{{ url_for('remove_from_wishlist', product_id=product.id) }}">
+                    Remove from Wishlist
+                </a>
+            </article>
+        {% else %}
+            <p>Your wishlist is empty. Browse products and save your favourites.</p>
+            <a class="primary-button" href="{{ url_for('products_page') }}">Browse Products</a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

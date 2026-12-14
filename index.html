@@ -1,0 +1,82 @@
+
+{% extends "base.html" %}
+{% block title %}Home | PriceWise{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">SMART SHOPPING STARTS HERE</p>
+        <h1>Find the best price.<br>Shop smarter with PriceWise.</h1>
+        <p>Search products and compare the listed prices in one place.</p>
+
+        <form action="{{ url_for('search') }}" method="GET" class="search-form">
+            <input type="search" name="q" placeholder="Search for products..." required>
+            <button type="submit">Search</button>
+        </form>
+
+        <a class="primary-button" href="{{ url_for('products_page') }}">Explore Products</a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">BROWSE</p>
+            <h2>Popular Categories</h2>
+        </div>
+        <a href="{{ url_for('categories') }}">View all categories →</a>
+    </div>
+
+    <div class="category-grid">
+        {% for category in categories[:6] %}
+            <a class="category-card"
+               href="{{ url_for('category_page', category_name=category) }}">
+                {{ category|title }}
+                <span>Explore →</span>
+            </a>
+        {% else %}
+            <p>No categories available yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">DISCOVER</p>
+            <h2>Featured Products</h2>
+        </div>
+        <a href="{{ url_for('products_page') }}">View all products →</a>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <img src="{{ product.image_url or 'https://placehold.co/300x220?text=PriceWise' }}"
+                         alt="{{ product.name }}">
+                    <h3>{{ product.name }}</h3>
+                </a>
+
+                <p class="muted">{{ product.category }}</p>
+
+                {% if product.lowest_price is not none %}
+                    <p class="price">
+                        {% if product.currency == 'USD' %}${% else %}₹{% endif %}
+                        {{ "%.2f"|format(product.lowest_price) }}
+                    </p>
+                {% else %}
+                    <p class="muted">Price unavailable</p>
+                {% endif %}
+
+                <a class="card-link"
+                   href="{{ url_for('product_detail', product_id=product.id) }}">
+                    Compare prices
+                </a>
+            </article>
+        {% else %}
+            <p>No products found. Add products to your database first.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
