@@ -1,7 +1,7 @@
 
 Flask
 Flask-SQLAlchemy
-Flask-Login
+SQLAlchemy
 Werkzeug
 requests
 beautifulsoup4
