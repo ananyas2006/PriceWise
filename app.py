@@ -14,9 +14,12 @@ from database import (
     PriceHistory, Wishlist, PriceAlert, ContactMessage
 )
 
-app = Flask(__name__)
 
+# ==================================================
 # APPLICATION CONFIGURATION
+# ==================================================
+
+app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY",
@@ -24,7 +27,6 @@ app.config["SECRET_KEY"] = os.environ.get(
 )
 
 database_url = os.environ.get("DATABASE_URL")
-
 
 if database_url:
     if database_url.startswith("postgres://"):
@@ -42,7 +44,24 @@ if database_url:
 
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 
+else:
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        "sqlite:///" + os.path.join(app.root_path, "pricewise.db")
+    )
+
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True
+}
+
+# IMPORTANT: REGISTER DATABASE WITH FLASK
+db.init_app(app)
+
+
+# ==================================================
 # LOWEST PRICE CALCULATION
+# ==================================================
 
 def add_lowest_price(products):
     for product in products:
@@ -59,7 +78,9 @@ def add_lowest_price(products):
     return products
 
 
+# ==================================================
 # HOME PAGE
+# ==================================================
 
 @app.route("/")
 def home():
@@ -67,6 +88,7 @@ def home():
     products = add_lowest_price(products)
 
     categories = db.session.query(Product.category).distinct().all()
+
     categories = [
         category[0] for category in categories if category[0]
     ]
@@ -78,7 +100,9 @@ def home():
     )
 
 
+# ==================================================
 # SEARCH PAGE
+# ==================================================
 
 @app.route("/search")
 def search():
@@ -103,7 +127,9 @@ def search():
     )
 
 
+# ==================================================
 # CATEGORIES PAGE
+# ==================================================
 
 @app.route("/categories")
 def categories():
@@ -121,7 +147,9 @@ def categories():
     )
 
 
+# ==================================================
 # SINGLE CATEGORY PAGE
+# ==================================================
 
 @app.route("/category/<string:category_name>")
 def category(category_name):
@@ -138,7 +166,9 @@ def category(category_name):
     )
 
 
+# ==================================================
 # ALL PRODUCTS PAGE
+# ==================================================
 
 @app.route("/products")
 def products():
@@ -161,7 +191,9 @@ def products():
     )
 
 
+# ==================================================
 # PRODUCT DETAILS PAGE
+# ==================================================
 
 @app.route("/product/<int:product_id>")
 def product_detail(product_id):
@@ -185,7 +217,9 @@ def product_detail(product_id):
     )
 
 
+# ==================================================
 # REGISTER
+# ==================================================
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -219,7 +253,9 @@ def register():
     return render_template("register.html")
 
 
+# ==================================================
 # LOGIN
+# ==================================================
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -241,16 +277,22 @@ def login():
     return render_template("login.html")
 
 
+# ==================================================
 # LOGOUT
+# ==================================================
 
 @app.route("/logout")
 def logout():
     session.clear()
+
     flash("You have been logged out.", "success")
+
     return redirect(url_for("home"))
 
 
+# ==================================================
 # WISHLIST PAGE
+# ==================================================
 
 @app.route("/wishlist")
 def wishlist():
@@ -266,6 +308,7 @@ def wishlist():
 
     for item in wishlist_items:
         product = Product.query.get(item.product_id)
+
         if product:
             products_list.append(product)
 
@@ -277,7 +320,9 @@ def wishlist():
     )
 
 
+# ==================================================
 # ADD TO WISHLIST
+# ==================================================
 
 @app.route("/add-to-wishlist/<int:product_id>")
 def add_to_wishlist(product_id):
@@ -302,6 +347,7 @@ def add_to_wishlist(product_id):
         db.session.commit()
 
         flash("Product added to wishlist.", "success")
+
     else:
         flash("Product is already in your wishlist.", "info")
 
@@ -311,7 +357,9 @@ def add_to_wishlist(product_id):
     )
 
 
+# ==================================================
 # REMOVE FROM WISHLIST
+# ==================================================
 
 @app.route("/remove-from-wishlist/<int:product_id>")
 def remove_from_wishlist(product_id):
@@ -326,12 +374,15 @@ def remove_from_wishlist(product_id):
     if item:
         db.session.delete(item)
         db.session.commit()
+
         flash("Product removed from wishlist.", "success")
 
     return redirect(url_for("wishlist"))
 
 
+# ==================================================
 # PRICE ALERT
+# ==================================================
 
 @app.route("/price-alert/<int:product_id>", methods=["POST"])
 def price_alert(product_id):
@@ -345,7 +396,9 @@ def price_alert(product_id):
 
     if target_price is None or target_price <= 0:
         flash("Please enter a valid target price.", "error")
-        return redirect(url_for("product_detail", product_id=product.id))
+        return redirect(
+            url_for("product_detail", product_id=product.id)
+        )
 
     alert = PriceAlert(
         user_id=session["user_id"],
@@ -358,17 +411,24 @@ def price_alert(product_id):
     db.session.commit()
 
     flash("Price alert created successfully.", "success")
-    return redirect(url_for("product_detail", product_id=product.id))
+
+    return redirect(
+        url_for("product_detail", product_id=product.id)
+    )
 
 
+# ==================================================
 # ABOUT PAGE
+# ==================================================
 
 @app.route("/about")
 def about():
     return render_template("about.html")
 
 
+# ==================================================
 # CONTACT PAGE
+# ==================================================
 
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
@@ -394,18 +454,23 @@ def contact():
         db.session.commit()
 
         flash("Your message has been sent successfully.", "success")
+
         return redirect(url_for("contact"))
 
     return render_template("contact.html")
 
 
+# ==================================================
 # CREATE DATABASE TABLES
+# ==================================================
 
 with app.app_context():
     db.create_all()
 
 
+# ==================================================
 # START APPLICATION
+# ==================================================
 
 if __name__ == "__main__":
     app.run(
